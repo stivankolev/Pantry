@@ -652,15 +652,6 @@ top_left, top_right = st.columns([5, 2])
 with top_left:
     st.markdown('<div class="hero"><h1>🥬 Pantry</h1></div>', unsafe_allow_html=True)
 with top_right:
-    public_zip = Path(__file__).resolve().parent / "pantry-app-public.zip"
-    if public_zip.exists():
-        st.download_button(
-            "⬇️ App herunterladen",
-            data=public_zip.read_bytes(),
-            file_name="pantry-app-public.zip",
-            mime="application/zip",
-            use_container_width=True,
-        )
     selected_language = st.selectbox("🌐 " + TRANSLATIONS[st.session_state["language_name"] and "de"]["language"],
                                      list(LANGUAGES), index=list(LANGUAGES).index(st.session_state["language_name"]))
     if selected_language != st.session_state["language_name"]:
