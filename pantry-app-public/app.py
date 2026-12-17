@@ -613,22 +613,18 @@ init_database()
 st.markdown("""
 <style>
 :root {
-  color-scheme: light;
   --app-bg: #fff;
   --app-text: #000;
   --app-muted: #555;
   --app-surface: #fff;
   --app-border: #ddd;
 }
-@media (prefers-color-scheme: dark) {
-  :root {
-    color-scheme: dark;
-    --app-bg: #121212;
-    --app-text: #fff;
-    --app-muted: #ccc;
-    --app-surface: #1e1e1e;
-    --app-border: #444;
-  }
+:root[data-theme="dark"] {
+  --app-bg: #121212;
+  --app-text: #fff;
+  --app-muted: #ccc;
+  --app-surface: #1e1e1e;
+  --app-border: #444;
 }
 html, body { background: var(--app-bg) !important; }
 [data-testid="stAppViewContainer"] { background: var(--app-bg) !important; }
@@ -653,6 +649,39 @@ label, p, span, caption { color: var(--app-muted) !important; }
 [data-testid="stButton"] button[kind="primary"] * { color: #fff !important; }
 </style>
 """, unsafe_allow_html=True)
+
+theme_sync_html = """
+<script>
+const topDocument = window.top.document;
+const topWindow = window.top;
+
+function syncTheme() {
+  const appContainer = topDocument.querySelector('[data-testid="stAppViewContainer"]');
+  const colorScheme = appContainer
+    ? topWindow.getComputedStyle(appContainer).colorScheme
+    : topWindow.matchMedia("(prefers-color-scheme: dark)").matches
+      ? "dark"
+      : "light";
+  topDocument.documentElement.setAttribute(
+    "data-theme",
+    colorScheme === "dark" ? "dark" : "light"
+  );
+}
+
+syncTheme();
+new MutationObserver(syncTheme).observe(topDocument.documentElement, {
+  attributes: true,
+  attributeFilter: ["style", "class"],
+  subtree: true,
+});
+topWindow.matchMedia("(prefers-color-scheme: dark)").addEventListener(
+  "change",
+  syncTheme
+);
+setInterval(syncTheme, 500);
+</script>
+"""
+components.html(theme_sync_html, height=0)
 
 st.session_state.setdefault("ingredients", [])
 st.session_state.setdefault("favorites", [])
