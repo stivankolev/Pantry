@@ -723,16 +723,33 @@ with top_left:
             const lightLogo = "data:image/png;base64,{light_logo}";
 
             function updateLogo() {{
-              const isDark =
-                window.top.document.documentElement.getAttribute("data-theme") === "dark";
-              logoImage.src = isDark ? darkLogo : lightLogo;
+              const appContainer = window.top.document.querySelector(
+                '[data-testid="stAppViewContainer"]'
+              );
+              const background = appContainer
+                ? window.top.getComputedStyle(appContainer).backgroundColor
+                : "";
+              const channels = background.match(/\\d+/g);
+              const brightness = channels && channels.length >= 3
+                ? (Number(channels[0]) * 299
+                   + Number(channels[1]) * 587
+                   + Number(channels[2]) * 114) / 1000
+                : window.top.document.documentElement.getAttribute("data-theme") === "dark"
+                  ? 0
+                  : 255;
+              logoImage.src = brightness < 128 ? darkLogo : lightLogo;
             }}
 
             updateLogo();
             new MutationObserver(updateLogo).observe(
               window.top.document.documentElement,
-              {{ attributes: true, attributeFilter: ["data-theme"] }}
+              {{
+                attributes: true,
+                attributeFilter: ["data-theme", "style", "class"],
+                subtree: true,
+              }}
             );
+            setInterval(updateLogo, 500);
             </script>
             """,
             height=180,
