@@ -613,29 +613,24 @@ init_database()
 st.markdown("""
 <style>
 :root {
-  --app-bg: #f7f7f2;
+  color-scheme: light;
+  --app-bg: #fff;
   --app-text: #000;
-  --app-muted: #60685e;
+  --app-muted: #555;
   --app-surface: #fff;
-  --app-border: #ebece4;
-}
-:root[data-theme="dark"],
-[data-theme="dark"] {
-  --app-bg: #1f2a24;
-  --app-text: #fff;
-  --app-muted: #d4d8d2;
-  --app-surface: #26372e;
-  --app-border: #4a5a50;
+  --app-border: #ddd;
 }
 @media (prefers-color-scheme: dark) {
-  :root:not([data-theme="light"]) {
-    --app-bg: #1f2a24;
+  :root {
+    color-scheme: dark;
+    --app-bg: #121212;
     --app-text: #fff;
-    --app-muted: #d4d8d2;
-    --app-surface: #26372e;
-    --app-border: #4a5a50;
+    --app-muted: #ccc;
+    --app-surface: #1e1e1e;
+    --app-border: #444;
   }
 }
+html, body { background: var(--app-bg) !important; }
 [data-testid="stAppViewContainer"] { background: var(--app-bg) !important; }
 [data-testid="stHeader"] { background: var(--app-bg) !important; }
 [data-testid="stSidebar"] { background: var(--app-surface) !important; border-right: 1px solid var(--app-border); }
