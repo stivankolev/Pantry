@@ -1,4 +1,5 @@
 import re
+from base64 import b64encode
 from pathlib import Path
 import socket
 from urllib.parse import quote
@@ -20,6 +21,7 @@ from recipe_engine import export_recipes, find_recipes, init_database, log_chat
 socket.setdefaulttimeout(5)
 
 LOGO_PATH = Path(__file__).resolve().parent / "logo.png"
+LOGO_LIGHT_PATH = Path(__file__).resolve().parent / "logo-light.png"
 
 
 LANGUAGES = {
@@ -705,7 +707,36 @@ def add_ingredient_from_text():
 top_left, top_right = st.columns([5, 2])
 with top_left:
     if LOGO_PATH.exists():
-        st.image(str(LOGO_PATH), width=180)
+        dark_logo = b64encode(LOGO_PATH.read_bytes()).decode("ascii")
+        light_logo = (
+            b64encode(LOGO_LIGHT_PATH.read_bytes()).decode("ascii")
+            if LOGO_LIGHT_PATH.exists()
+            else dark_logo
+        )
+        components.html(
+            f"""
+            <img id="pantry-logo" alt="Pantry"
+                 style="width:180px; max-width:100%; height:auto; display:block;">
+            <script>
+            const logoImage = document.getElementById("pantry-logo");
+            const darkLogo = "data:image/png;base64,{dark_logo}";
+            const lightLogo = "data:image/png;base64,{light_logo}";
+
+            function updateLogo() {{
+              const isDark =
+                window.top.document.documentElement.getAttribute("data-theme") === "dark";
+              logoImage.src = isDark ? darkLogo : lightLogo;
+            }}
+
+            updateLogo();
+            new MutationObserver(updateLogo).observe(
+              window.top.document.documentElement,
+              {{ attributes: true, attributeFilter: ["data-theme"] }}
+            );
+            </script>
+            """,
+            height=180,
+        )
     else:
         st.markdown('<div class="hero"><h1>🥬 Pantry</h1></div>', unsafe_allow_html=True)
 with top_right:
