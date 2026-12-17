@@ -19,6 +19,8 @@ from recipe_engine import export_recipes, find_recipes, init_database, log_chat
 
 socket.setdefaulttimeout(5)
 
+LOGO_PATH = Path(__file__).resolve().parent / "logo.png"
+
 
 LANGUAGES = {
     "Deutsch": "de",
@@ -601,7 +603,11 @@ def missing_chefkoch_ingredients(recipe_ingredients, available):
     return missing
 
 
-st.set_page_config(page_title="Pantry", page_icon="🥘", layout="wide")
+st.set_page_config(
+    page_title="Pantry",
+    page_icon=str(LOGO_PATH) if LOGO_PATH.exists() else "🥘",
+    layout="wide",
+)
 init_database()
 
 st.markdown("""
@@ -650,7 +656,10 @@ def add_ingredient_from_text():
 
 top_left, top_right = st.columns([5, 2])
 with top_left:
-    st.markdown('<div class="hero"><h1>🥬 Pantry</h1></div>', unsafe_allow_html=True)
+    if LOGO_PATH.exists():
+        st.image(str(LOGO_PATH), width=180)
+    else:
+        st.markdown('<div class="hero"><h1>🥬 Pantry</h1></div>', unsafe_allow_html=True)
 with top_right:
     selected_language = st.selectbox("🌐 " + TRANSLATIONS[st.session_state["language_name"] and "de"]["language"],
                                      list(LANGUAGES), index=list(LANGUAGES).index(st.session_state["language_name"]))
