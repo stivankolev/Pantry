@@ -23,6 +23,7 @@ socket.setdefaulttimeout(5)
 LOGO_PATH = Path(__file__).resolve().parent / "logo.png"
 FRIDGE_PATH = Path(__file__).resolve().parent / "fridge.png"
 LOGO_TEXT_PATH = Path(__file__).resolve().parent / "logo-text.png"
+LOGO_TEXT_BLACK_PATH = Path(__file__).resolve().parent / "logo-text-black.png"
 
 
 LANGUAGES = {
@@ -707,20 +708,27 @@ def add_ingredient_from_text():
 
 top_left, top_right = st.columns([5, 2])
 with top_left:
-    if FRIDGE_PATH.exists() and LOGO_TEXT_PATH.exists():
+    if (
+        FRIDGE_PATH.exists()
+        and LOGO_TEXT_PATH.exists()
+        and LOGO_TEXT_BLACK_PATH.exists()
+    ):
         fridge_logo = b64encode(FRIDGE_PATH.read_bytes()).decode("ascii")
-        text_logo = b64encode(LOGO_TEXT_PATH.read_bytes()).decode("ascii")
+        white_text_logo = b64encode(LOGO_TEXT_PATH.read_bytes()).decode("ascii")
+        black_text_logo = b64encode(LOGO_TEXT_BLACK_PATH.read_bytes()).decode("ascii")
         components.html(
             f"""
             <div id="pantry-logo" style="position:relative; width:180px; height:180px;">
               <img alt="" src="data:image/png;base64,{fridge_logo}"
                    style="position:absolute; inset:0; width:100%; height:100%;">
               <img id="pantry-logo-text" alt="Pantry"
-                   src="data:image/png;base64,{text_logo}"
+                   src="data:image/png;base64,{white_text_logo}"
                    style="position:absolute; inset:0; width:100%; height:100%;">
             </div>
             <script>
             const logoText = document.getElementById("pantry-logo-text");
+            const whiteTextLogo = "data:image/png;base64,{white_text_logo}";
+            const blackTextLogo = "data:image/png;base64,{black_text_logo}";
 
             function updateLogo() {{
               const appContainer = window.top.document.querySelector(
@@ -737,7 +745,7 @@ with top_left:
                 : window.top.document.documentElement.getAttribute("data-theme") === "dark"
                   ? 0
                   : 255;
-              logoText.style.filter = brightness < 128 ? "none" : "invert(1)";
+              logoText.src = brightness < 128 ? whiteTextLogo : blackTextLogo;
             }}
 
             updateLogo();
