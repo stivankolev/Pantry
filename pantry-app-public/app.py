@@ -1137,15 +1137,26 @@ if latitude and longitude:
         max_distance = max(distance_km(market) for market in supermarkets)
         zoom = max(10, min(14, 14 - math.log2(max(1, max_distance))))
         google_maps_url = (
-            "https://www.google.com/maps?"
+            "https://maps.google.com/maps?"
             f"q=Supermarkt+near+{user_lat},{user_lon}&z={zoom}&output=embed"
+        )
+        google_maps_open_url = (
+            "https://www.google.com/maps/search/"
+            f"Supermarkt/@{user_lat},{user_lon},{zoom}z"
         )
         components.html(
             '<iframe src="' + google_maps_url + '" '
             'width="100%" height="420" style="border:0;" '
-            'loading="lazy" allowfullscreen referrerpolicy="no-referrer-when-downgrade">'
+            'loading="lazy" allowfullscreen '
+            'referrerpolicy="no-referrer-when-downgrade" '
+            'title="Google Maps mit Supermärkten in deiner Umgebung">'
             '</iframe>',
             height=420,
+        )
+        st.link_button(
+            "Google Maps vollständig öffnen",
+            google_maps_open_url,
+            use_container_width=True,
         )
         st.caption(
             "Google Maps zeigt Supermärkte in deiner Umgebung. "
