@@ -22,7 +22,6 @@ socket.setdefaulttimeout(5)
 
 LOGO_PATH = Path(__file__).resolve().parent / "logo.png"
 FRIDGE_PATH = Path(__file__).resolve().parent / "fridge.png"
-LOGO_TEXT_PATH = Path(__file__).resolve().parent / "logo-text.png"
 LOGO_TEXT_BLACK_PATH = Path(__file__).resolve().parent / "logo-text-black.png"
 
 
@@ -623,13 +622,6 @@ st.markdown("""
   --app-surface: #fff;
   --app-border: #ddd;
 }
-:root[data-theme="dark"] {
-  --app-bg: #121212;
-  --app-text: #fff;
-  --app-muted: #ccc;
-  --app-surface: #1e1e1e;
-  --app-border: #444;
-}
 html, body { background: var(--app-bg) !important; }
 [data-testid="stAppViewContainer"] { background: var(--app-bg) !important; }
 [data-testid="stHeader"] { background: var(--app-bg) !important; }
@@ -654,39 +646,6 @@ label, p, span, caption { color: var(--app-muted) !important; }
 </style>
 """, unsafe_allow_html=True)
 
-theme_sync_html = """
-<script>
-const topDocument = window.top.document;
-const topWindow = window.top;
-
-function syncTheme() {
-  const appContainer = topDocument.querySelector('[data-testid="stAppViewContainer"]');
-  const colorScheme = appContainer
-    ? topWindow.getComputedStyle(appContainer).colorScheme
-    : topWindow.matchMedia("(prefers-color-scheme: dark)").matches
-      ? "dark"
-      : "light";
-  topDocument.documentElement.setAttribute(
-    "data-theme",
-    colorScheme === "dark" ? "dark" : "light"
-  );
-}
-
-syncTheme();
-new MutationObserver(syncTheme).observe(topDocument.documentElement, {
-  attributes: true,
-  attributeFilter: ["style", "class"],
-  subtree: true,
-});
-topWindow.matchMedia("(prefers-color-scheme: dark)").addEventListener(
-  "change",
-  syncTheme
-);
-setInterval(syncTheme, 500);
-</script>
-"""
-components.html(theme_sync_html, height=0)
-
 st.session_state.setdefault("ingredients", [])
 st.session_state.setdefault("favorites", [])
 st.session_state.setdefault("shopping", [])
@@ -708,13 +667,8 @@ def add_ingredient_from_text():
 
 top_left, top_right = st.columns([5, 2])
 with top_left:
-    if (
-        FRIDGE_PATH.exists()
-        and LOGO_TEXT_PATH.exists()
-        and LOGO_TEXT_BLACK_PATH.exists()
-    ):
+    if FRIDGE_PATH.exists() and LOGO_TEXT_BLACK_PATH.exists():
         fridge_logo = b64encode(FRIDGE_PATH.read_bytes()).decode("ascii")
-        white_text_logo = b64encode(LOGO_TEXT_PATH.read_bytes()).decode("ascii")
         black_text_logo = b64encode(LOGO_TEXT_BLACK_PATH.read_bytes()).decode("ascii")
         components.html(
             f"""
@@ -722,43 +676,9 @@ with top_left:
               <img alt="" src="data:image/png;base64,{fridge_logo}"
                    style="position:absolute; inset:0; width:100%; height:100%;">
               <img id="pantry-logo-text" alt="Pantry"
-                   src="data:image/png;base64,{white_text_logo}"
+                   src="data:image/png;base64,{black_text_logo}"
                    style="position:absolute; inset:0; width:100%; height:100%;">
             </div>
-            <script>
-            const logoText = document.getElementById("pantry-logo-text");
-            const whiteTextLogo = "data:image/png;base64,{white_text_logo}";
-            const blackTextLogo = "data:image/png;base64,{black_text_logo}";
-
-            function updateLogo() {{
-              const appContainer = window.top.document.querySelector(
-                '[data-testid="stAppViewContainer"]'
-              );
-              const background = appContainer
-                ? window.top.getComputedStyle(appContainer).backgroundColor
-                : "";
-              const channels = background.match(/\\d+/g);
-              const brightness = channels && channels.length >= 3
-                ? (Number(channels[0]) * 299
-                   + Number(channels[1]) * 587
-                   + Number(channels[2]) * 114) / 1000
-                : window.top.document.documentElement.getAttribute("data-theme") === "dark"
-                  ? 0
-                  : 255;
-              logoText.src = brightness < 128 ? whiteTextLogo : blackTextLogo;
-            }}
-
-            updateLogo();
-            new MutationObserver(updateLogo).observe(
-              window.top.document.documentElement,
-              {{
-                attributes: true,
-                attributeFilter: ["data-theme", "style", "class"],
-                subtree: true,
-              }}
-            );
-            setInterval(updateLogo, 500);
-            </script>
             """,
             height=180,
         )
