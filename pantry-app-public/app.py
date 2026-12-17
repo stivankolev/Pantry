@@ -6,7 +6,6 @@ from urllib.parse import quote
 import requests
 import streamlit as st
 import streamlit.components.v1 as components
-import pydeck as pdk
 import math
 import numpy as np
 import zxingcpp
@@ -1135,135 +1134,23 @@ if latitude and longitude:
             return 2 * earth_radius * math.asin(math.sqrt(value))
 
         supermarkets = sorted(supermarkets, key=distance_km)
-        market_points = [
-            {
-                "name": market["name"],
-                "lat": market["lat"],
-                "lon": market["lon"],
-                "distance": distance_km(market),
-                "market_key": f"{market['lat']},{market['lon']}",
-            }
-            for market in supermarkets
-        ]
-        current_point = [{
-            "name": "Mein Standort",
-            "lat": user_lat,
-            "lon": user_lon,
-            "distance": 0,
-        }]
-        selected_market_key = st.session_state.get("selected_supermarket_key")
-        selected_points = [
-            point
-            for point in market_points
-            if point["market_key"] == selected_market_key
-        ]
-        max_distance = max(point["distance"] for point in market_points)
+        max_distance = max(distance_km(market) for market in supermarkets)
         zoom = max(10, min(14, 14 - math.log2(max(1, max_distance))))
-
-        map_event = st.pydeck_chart(
-            pdk.Deck(
-                map_style="https://basemaps.cartocdn.com/gl/voyager-gl-style/style.json",
-                initial_view_state=pdk.ViewState(
-                    latitude=user_lat,
-                    longitude=user_lon,
-                    zoom=zoom,
-                    pitch=0,
-                    bearing=0,
-                ),
-                layers=[
-                    pdk.Layer(
-                        "ScatterplotLayer",
-                        id="supermarket-markers",
-                        data=market_points,
-                        get_position="[lon, lat]",
-                        get_radius=120,
-                        get_fill_color="[54,86,65,220]",
-                        get_line_color="[255,255,255,255]",
-                        line_width_min_pixels=2,
-                        pickable=True,
-                    ),
-                    pdk.Layer(
-                        "ScatterplotLayer",
-                        id="current-location",
-                        data=current_point,
-                        get_position="[lon, lat]",
-                        get_radius=170,
-                        get_fill_color="[40,120,220,235]",
-                        get_line_color="[255,255,255,255]",
-                        line_width_min_pixels=3,
-                        pickable=False,
-                    ),
-                    pdk.Layer(
-                        "ScatterplotLayer",
-                        id="selected-supermarket",
-                        data=selected_points,
-                        get_position="[lon, lat]",
-                        get_radius=210,
-                        get_fill_color="[225,90,45,255]",
-                        get_line_color="[255,255,255,255]",
-                        line_width_min_pixels=3,
-                        pickable=False,
-                    ),
-                ],
-                tooltip={"text": "{name}\n{distance:.1f} km"},
-            ),
-            on_select="rerun",
-            selection_mode="single-object",
-            key="supermarket-map",
-            alt="Karte mit deinem Standort und Supermärkten in der Nähe",
-            width="stretch",
+        google_maps_url = (
+            "https://www.google.com/maps?"
+            f"q=Supermarkt+near+{user_lat},{user_lon}&z={zoom}&output=embed"
+        )
+        components.html(
+            '<iframe src="' + google_maps_url + '" '
+            'width="100%" height="420" style="border:0;" '
+            'loading="lazy" allowfullscreen referrerpolicy="no-referrer-when-downgrade">'
+            '</iframe>',
             height=420,
         )
-        selection_objects = map_event.selection.objects
-        selected_objects = selection_objects.get("supermarket-markers", [])
-        if selected_objects:
-            selected_key = selected_objects[0].get("market_key")
-            if selected_key and selected_key != selected_market_key:
-                st.session_state["selected_supermarket_key"] = selected_key
-                st.rerun()
-
-        st.markdown(
-            "<span style='color:#2878dc'>● Standort</span> &nbsp;&nbsp;"
-            "<span style='color:#365641'>● Supermarkt</span> &nbsp;&nbsp;"
-            "<span style='color:#e15a2d'>● Ausgewählt</span>",
-            unsafe_allow_html=True,
-        )
         st.caption(
-            "Klicke auf einen Supermarkt-Marker, um ihn auszuwählen. "
+            "Google Maps zeigt Supermärkte in deiner Umgebung. "
             "Die Wegführung öffnet sich über die Buttons unten."
         )
-
-        selected_market = next(
-            (
-                market
-                for market in supermarkets
-                if f"{market['lat']},{market['lon']}" == selected_market_key
-            ),
-            None,
-        )
-        if selected_market:
-            selected_google_url = (
-                "https://www.google.com/maps/dir/?api=1"
-                f"&destination={selected_market['lat']},{selected_market['lon']}"
-                "&travelmode=driving"
-            )
-            selected_apple_url = (
-                "http://maps.apple.com/?daddr="
-                f"{selected_market['lat']},{selected_market['lon']}&dirflg=d"
-            )
-            st.markdown(
-                f"**Ausgewählt:** {selected_market['name']} "
-                f"· {distance_km(selected_market):.1f} km"
-            )
-            selected_google_col, selected_apple_col = st.columns(2)
-            with selected_google_col:
-                st.link_button(
-                    "Google Maps", selected_google_url, use_container_width=True
-                )
-            with selected_apple_col:
-                st.link_button(
-                    "Apple Maps", selected_apple_url, use_container_width=True
-                )
 
         for market in supermarkets:
             google_url = (
