@@ -21,7 +21,8 @@ from recipe_engine import export_recipes, find_recipes, init_database, log_chat
 socket.setdefaulttimeout(5)
 
 LOGO_PATH = Path(__file__).resolve().parent / "logo.png"
-LOGO_LIGHT_PATH = Path(__file__).resolve().parent / "logo-light.png"
+FRIDGE_PATH = Path(__file__).resolve().parent / "fridge.png"
+LOGO_TEXT_PATH = Path(__file__).resolve().parent / "logo-text.png"
 
 
 LANGUAGES = {
@@ -706,21 +707,20 @@ def add_ingredient_from_text():
 
 top_left, top_right = st.columns([5, 2])
 with top_left:
-    if LOGO_PATH.exists():
-        dark_logo = b64encode(LOGO_PATH.read_bytes()).decode("ascii")
-        light_logo = (
-            b64encode(LOGO_LIGHT_PATH.read_bytes()).decode("ascii")
-            if LOGO_LIGHT_PATH.exists()
-            else dark_logo
-        )
+    if FRIDGE_PATH.exists() and LOGO_TEXT_PATH.exists():
+        fridge_logo = b64encode(FRIDGE_PATH.read_bytes()).decode("ascii")
+        text_logo = b64encode(LOGO_TEXT_PATH.read_bytes()).decode("ascii")
         components.html(
             f"""
-            <img id="pantry-logo" alt="Pantry"
-                 style="width:180px; max-width:100%; height:auto; display:block;">
+            <div id="pantry-logo" style="position:relative; width:180px; height:180px;">
+              <img alt="" src="data:image/png;base64,{fridge_logo}"
+                   style="position:absolute; inset:0; width:100%; height:100%;">
+              <img id="pantry-logo-text" alt="Pantry"
+                   src="data:image/png;base64,{text_logo}"
+                   style="position:absolute; inset:0; width:100%; height:100%;">
+            </div>
             <script>
-            const logoImage = document.getElementById("pantry-logo");
-            const darkLogo = "data:image/png;base64,{dark_logo}";
-            const lightLogo = "data:image/png;base64,{light_logo}";
+            const logoText = document.getElementById("pantry-logo-text");
 
             function updateLogo() {{
               const appContainer = window.top.document.querySelector(
@@ -737,7 +737,7 @@ with top_left:
                 : window.top.document.documentElement.getAttribute("data-theme") === "dark"
                   ? 0
                   : 255;
-              logoImage.src = brightness < 128 ? darkLogo : lightLogo;
+              logoText.style.filter = brightness < 128 ? "none" : "invert(1)";
             }}
 
             updateLogo();
