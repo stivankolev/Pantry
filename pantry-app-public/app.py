@@ -629,6 +629,42 @@ html, body { background: var(--app-bg) !important; }
 .block-container { max-width: 1180px !important; padding-top: 1.5rem; }
 h1, h2, h3, [data-testid="stMarkdownContainer"] strong { color: var(--app-text) !important; }
 label, p, span, caption { color: var(--app-muted) !important; }
+[data-testid="stMarkdownContainer"],
+[data-testid="stMarkdownContainer"] p,
+[data-testid="stMarkdownContainer"] li,
+[data-testid="stMarkdownContainer"] div,
+[data-testid="stText"],
+[data-testid="stCaptionContainer"],
+[data-testid="stAlert"] {
+  color: var(--app-text) !important;
+}
+[data-testid="stAlert"] p,
+[data-testid="stAlert"] span,
+[data-testid="stAlert"] div {
+  color: var(--app-text) !important;
+}
+[data-testid="stAlert"] {
+  background: #f2f2f2 !important;
+  border-color: #ddd !important;
+}
+[data-testid="stAlert"] svg {
+  color: #333 !important;
+}
+[data-testid="stWidgetLabel"] p,
+[data-testid="stWidgetLabel"] label,
+[data-testid="stWidgetLabel"] span {
+  color: #000 !important;
+}
+[data-testid="stTextInput"] input,
+[data-testid="stSelectbox"] [data-baseweb="select"] > div,
+[data-testid="stSelectbox"] [data-baseweb="select"] input {
+  color: #000 !important;
+  -webkit-text-fill-color: #000 !important;
+  background: #fff !important;
+}
+[data-testid="stSelectbox"] [data-baseweb="select"] svg {
+  fill: #000 !important;
+}
 .hero { padding: 22px 0 14px; }
 .hero h1 { font-size: 42px; letter-spacing: -1.5px; margin: 0; }
 .hero p { font-size: 16px; margin-top: 8px; }
