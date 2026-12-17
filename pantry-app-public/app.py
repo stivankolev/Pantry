@@ -612,23 +612,47 @@ init_database()
 
 st.markdown("""
 <style>
-[data-testid="stAppViewContainer"] { background: #f7f7f2 !important; }
-[data-testid="stHeader"] { background: rgba(247,247,242,.92) !important; }
-[data-testid="stSidebar"] { background: #fff !important; border-right: 1px solid #ebece4; }
+:root {
+  --app-bg: #f7f7f2;
+  --app-text: #000;
+  --app-muted: #60685e;
+  --app-surface: #fff;
+  --app-border: #ebece4;
+}
+:root[data-theme="dark"],
+[data-theme="dark"] {
+  --app-bg: #1f2a24;
+  --app-text: #fff;
+  --app-muted: #d4d8d2;
+  --app-surface: #26372e;
+  --app-border: #4a5a50;
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    --app-bg: #1f2a24;
+    --app-text: #fff;
+    --app-muted: #d4d8d2;
+    --app-surface: #26372e;
+    --app-border: #4a5a50;
+  }
+}
+[data-testid="stAppViewContainer"] { background: var(--app-bg) !important; }
+[data-testid="stHeader"] { background: var(--app-bg) !important; }
+[data-testid="stSidebar"] { background: var(--app-surface) !important; border-right: 1px solid var(--app-border); }
 .block-container { max-width: 1180px !important; padding-top: 1.5rem; }
-h1, h2, h3, [data-testid="stMarkdownContainer"] strong { color: #26372e !important; }
-label, p, span, caption { color: #60685e !important; }
+h1, h2, h3, [data-testid="stMarkdownContainer"] strong { color: var(--app-text) !important; }
+label, p, span, caption { color: var(--app-muted) !important; }
 .hero { padding: 22px 0 14px; }
 .hero h1 { font-size: 42px; letter-spacing: -1.5px; margin: 0; }
 .hero p { font-size: 16px; margin-top: 8px; }
-.recipe-card { background: #fff; border: 1px solid #e8e9df; border-radius: 16px; overflow: hidden; height: 100%; }
+.recipe-card { background: var(--app-surface); border: 1px solid var(--app-border); border-radius: 16px; overflow: hidden; height: 100%; }
 .recipe-cover { height: 132px; display: flex; align-items: center; justify-content: center; font-size: 58px; }
 .recipe-body { padding: 14px; }
-.recipe-name { color: #26372e; font-size: 17px; font-weight: 800; }
-.recipe-meta { color: #777e72; font-size: 12px; margin-top: 8px; }
-.match { display: inline-block; background: #edf1e8; color: #4a604b; border-radius: 12px; padding: 5px 9px; font-size: 11px; font-weight: 800; }
-.sidebar-title { font-size: 18px; font-weight: 800; color: #26372e; }
-.stTextInput input, .stSelectbox [data-baseweb="select"] > div { background: #fff !important; border-radius: 10px !important; }
+.recipe-name { color: var(--app-text); font-size: 17px; font-weight: 800; }
+.recipe-meta { color: var(--app-muted); font-size: 12px; margin-top: 8px; }
+.match { display: inline-block; background: var(--app-border); color: var(--app-text); border-radius: 12px; padding: 5px 9px; font-size: 11px; font-weight: 800; }
+.sidebar-title { font-size: 18px; font-weight: 800; color: var(--app-text); }
+.stTextInput input, .stSelectbox [data-baseweb="select"] > div { background: var(--app-surface) !important; color: var(--app-text) !important; border-radius: 10px !important; }
 .stButton > button { border-radius: 10px; min-height: 42px; }
 [data-testid="stButton"] button[kind="primary"] { background: #365641; border: #365641; }
 [data-testid="stButton"] button[kind="primary"] * { color: #fff !important; }
